@@ -265,7 +265,7 @@ MIT License - feel free to use this in your projects!
 
 ## Author
 
-Hamid Reza - [@hamidspirit](https://twitter.com/hamidspirit)
+Hamid Reza - [@spirithamid](https://twitter.com/spirithamid)
 
 ## Acknowledgments
 
@@ -386,6 +386,5 @@ there are non-text parts thoughtSignature in the response, returning concatenati
 *   با رمز عبور سایر حساب‌های کاربری شما یکسان نباشد.
 
 هنگام ساخت رمز عبور در زیباکس، اگر سیستم پیام یا راهنمایی خاصی نمایش داد، حتماً آن را رعایت کنید.
-========================
 
 
