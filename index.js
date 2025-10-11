@@ -1,8 +1,7 @@
 import { GoogleGenAI, Type, FunctionCallingConfigMode, mcpToTool } from "@google/genai";
-import { Client } from "@modelcontextprotocol/sdk/client";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import 'dotenv/config'
 import { getAllCategories, getFaqByCategory, faq_categories } from "./utils.js";
+import  ChatSession  from "./chatSession.js"
 
 // Configure the client
 const GEN_API = process.env.GEMINI_API_KEY
@@ -25,14 +24,17 @@ const getFaqCategoryFunctionDeclaration = {
   }
 };
 
-// Main function to handle user queries
-async function handleUserQuery(userQuery) {
+// Main function to handle user queries with history
+async function handleUserQuery(chatSession, userQuery) {
   console.log(`\n📝 User Query: ${userQuery}\n`);
+  
+  // Get history with new user message
+  const contents = chatSession.getHistoryWithNewMessage(userQuery);
   
   // First request: Ask Gemini to identify the category
   const response = await ai.models.generateContent({
-    model: 'gemini-2.0-flash-exp',
-    contents: userQuery,
+    model: 'gemini-2.5-flash',
+    contents: contents,
     config: {
       tools: [{
         functionDeclarations: [getFaqCategoryFunctionDeclaration]
@@ -40,11 +42,17 @@ async function handleUserQuery(userQuery) {
     }
   });
 
-    // Check for function calls in response
+  // Add user message to history
+  chatSession.addUserMessage(userQuery);
+
+  // Check for function calls in response
   if (response.functionCalls && response.functionCalls.length > 0) {
     const functionCall = response.functionCalls[0];
     console.log(`🔧 Function called: ${functionCall.name}`);
     console.log(`📊 Arguments: ${JSON.stringify(functionCall.args, null, 2)}\n`);
+    
+    // Add function call to history
+    chatSession.addFunctionCall(functionCall);
     
     // Execute the function to get FAQ data
     const categoryData = getFaqByCategory(functionCall.args.category);
@@ -53,44 +61,28 @@ async function handleUserQuery(userQuery) {
       console.log(`✅ Found category: ${categoryData.category}`);
       console.log(`📚 Number of FAQs: ${categoryData.faqs.length}\n`);
       
+      // Add function response to history
+      chatSession.addFunctionResponse(functionCall.name, categoryData);
+      
       // Second request: Ask Gemini to generate response based on FAQ data
       const finalResponse = await ai.models.generateContent({
-        model: 'gemini-2.0-flash-exp',
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: userQuery }]
-          },
-          {
-            role: 'model',
-            parts: [{
-              functionCall: {
-                name: functionCall.name,
-                args: functionCall.args
-              }
-            }]
-          },
-          {
-            role: 'user',
-            parts: [{
-              functionResponse: {
-                name: functionCall.name,
-                response: {
-                  content: categoryData
-                }
-              }
-            }]
-          }
-        ]
+        model: 'gemini-2.5-flash',
+        contents: chatSession.getHistory()
       });
       
       console.log("🤖 AI Response:");
       console.log(finalResponse.text);
+      
+      // Add model's final response to history
+      chatSession.addModelMessage(finalResponse.text);
+      
       return finalResponse.text;
       
     } else {
       console.log("❌ Category not found in database");
-      return null;
+      const errorMessage = "متأسفانه اطلاعاتی در این مورد پیدا نکردم.";
+      chatSession.addModelMessage(errorMessage);
+      return errorMessage;
     }
     
   } else {
@@ -98,19 +90,35 @@ async function handleUserQuery(userQuery) {
     console.log("ℹ️ No function call needed");
     console.log("🤖 Direct Response:");
     console.log(response.text);
+    
+    // Add model's response to history
+    chatSession.addModelMessage(response.text);
+    
     return response.text;
   }
 }
 
-// Example usage
+// Example usage with conversation history
 (async () => {
-  // Test with different user queries
-  await handleUserQuery("چطور می‌تونم با زیباکس شروع کنم؟");
+  // Create a new chat session
+  const session = new ChatSession();
   
-  // Uncomment to test other queries:
-  // await handleUserQuery("رمز عبورم رو فراموش کردم");
-  // await handleUserQuery("چطور پیامک ارسال کنم؟");
-  // await handleUserQuery("آیا اطلاعات من امن است؟");
+  console.log("🚀 Starting conversation with chat history...\n");
+  
+  // First query
+  await handleUserQuery(session, "چطور می‌تونم با زیباکس شروع کنم؟");
+  
+  // Follow-up query (should have context from previous message)
+  await handleUserQuery(session, "بیشتر توضیح بده");
+  
+  // Another follow-up
+  await handleUserQuery(session, "رمز عبور من چطور باید باشه؟");
+  
+  // Display complete history
+  session.displayHistory();
+  
+  // To start a new conversation:
+  // session.clearHistory();
 })();
 
 // Export functions for use in other modules
@@ -118,49 +126,8 @@ export {
   handleUserQuery, 
   getFaqByCategory, 
   getAllCategories,
-  getFaqCategoryFunctionDeclaration 
+  getFaqCategoryFunctionDeclaration,
 };
-
-// // Define the function declaration for model
-// const scheduleMeetingFunctionDeclaration = {
-//   name: 'schedule_meeting',
-//   description: 'Schedules a meeting with specified attendees at a given time and date.',
-//   parameters: {
-//     type: Type.OBJECT,
-//     properties: {
-//       attendees: {
-//         type: Type.ARRAY,
-//         items: { type: Type.STRING },
-//         description: 'List of people attending the meeting'
-//       },
-//       date: {
-//         type: Type.STRING,
-//         description: 'Date of the meeting (e.g., "2025-07-16")',
-//       },
-//       time: {
-//         type: Type.STRING,
-//         description: 'Time of the meeting (e.g., "15:00")',
-//       },
-//       topic: {
-//         type: Type.STRING,
-//         description: 'The subject ot topic of the meeting'
-//       },
-//     },
-//     required: ['attendees', 'date', 'time', 'topic'],
-//   }
-// }
-
-// // Send request with function declaration
-// const response = await ai.models.generateContent({
-//   model: 'gemini-2.5-flash',
-//   contents: 'Schedule a meeting with Bob and Alice for 03/27/2025 at 10:00 AM about the Q3 planning.',
-//   config: {
-//     tools: [{
-//       functionDeclarations: [scheduleMeetingFunctionDeclaration]
-//     }]
-//   }
-// })
-
 
 
 // // check for function calls in response
