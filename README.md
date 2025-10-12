@@ -26,6 +26,8 @@ The chatbot features:
 - Suggested question buttons
 - Mobile-friendly responsive design
 
+![screenshot](chat.png)
+
 ## 🚀 Quick Start
 
 ### Prerequisites
