@@ -4,7 +4,8 @@
   "description": "an MCP powered FAQ chatbot ",
   "main": "index.js",
   "scripts": {
-    "test": "test"
+    "test": "test",
+    "start": "node index.js"
   },
   "keywords": [
     "mcp"
@@ -14,6 +15,7 @@
   "dependencies": {
     "@google/genai": "^1.22.0",
     "@modelcontextprotocol/sdk": "^1.19.1",
-    "dotenv": "^17.2.3"
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
   }
 }

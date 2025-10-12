@@ -1,48 +1,93 @@
-# FAQ Chatbot with Gemini Function Calling
+# FAQ Chatbot with Gemini AI & Express
 
-A smart FAQ chatbot powered by Google's Gemini AI that uses function calling to intelligently retrieve relevant FAQ categories and provide contextual responses with full conversation history support.
+A modern, intelligent FAQ chatbot powered by Google's Gemini AI with function calling capabilities. Features a beautiful, responsive chat interface with full Persian language support and conversation history management.
 
-## Features
+![Chatbot Demo](https://img.shields.io/badge/status-ready-brightgreen) ![Node](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
 
-- 🤖 **Intelligent Category Detection**: Gemini automatically identifies the relevant FAQ category based on user queries
-- 💬 **Conversation History**: Maintains full chat context for natural follow-up questions
-- 🔧 **Function Calling**: Uses Google's function calling API to fetch specific FAQ data only when needed
-- 🌐 **Persian Language Support**: Optimized for Persian (Farsi) conversations
-- 📚 **Dynamic Category Loading**: FAQ categories are loaded dynamically from JSON data
-- 🔄 **Session Management**: Built-in chat session class for managing conversation state
+## ✨ Features
 
-## How It Works
+- 🤖 **Smart AI Responses** - Gemini AI automatically identifies relevant FAQ categories
+- 💬 **Conversation Memory** - Full context awareness for natural follow-up questions
+- 🎨 **Modern UI** - Beautiful gradient design with smooth animations
+- 🌐 **Persian Support** - Full RTL (Right-to-Left) language support
+- 📱 **Fully Responsive** - Works seamlessly on desktop, tablet, and mobile
+- ⚡ **Real-time Chat** - Instant responses with typing indicators
+- 🔧 **Function Calling** - Efficient FAQ retrieval using Gemini's function calling API
+- 🎯 **Suggested Questions** - Quick-start buttons for common queries
+- 🔄 **Session Management** - Maintains chat history throughout the conversation
+- 🛡️ **Error Handling** - Graceful error messages and recovery
 
-1. User asks a question
-2. Gemini analyzes the query and identifies the relevant FAQ category
-3. The system retrieves FAQ data for that specific category from the database
-4. Gemini generates a natural, contextual response based on the FAQ information
-5. Conversation history is maintained for seamless follow-up questions
+## 📸 Screenshots
 
-## Prerequisites
+The chatbot features:
+- Gradient purple header with status indicator
+- Clean message bubbles with avatars
+- Animated typing indicators
+- Suggested question buttons
+- Mobile-friendly responsive design
 
-- Node.js (v18 or higher)
-- Google Gemini API key
+## 🚀 Quick Start
 
-## Installation
+### Prerequisites
 
-1. Clone the repository:
+- Node.js 18.x or higher
+- Google Gemini API key ([Get one here](https://makersuite.google.com/app/apikey))
+
+### Installation
+
+1. **Clone or download the repository**
 ```bash
 git clone https://github.com/Hamidspirit/node_gemini.git
 cd node_gemini
 ```
 
-2. Install dependencies:
+2. **Install dependencies**
 ```bash
 npm install
 ```
 
-3. Create a `.env` file in the root directory:
+3. **Create `.env` file in the root directory**
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
+PORT=3000
 ```
 
-4. Prepare your `faq.json` file with the following structure:
+4. **Prepare your FAQ data**
+
+Create a `faq.json` file in the root directory (see example below)
+
+5. **Run the server**
+```bash
+npm start
+```
+
+6. **Open your browser**
+```
+http://localhost:3000
+```
+
+## 📁 Project Structure
+
+```
+faq-chatbot/
+|── index.js           # Entry point
+|── models.js          # Database layer
+|── utils.js            # Some utility to engage with data
+|── ai.js               # AI integration (currently gemini-flash2.5)
+|── chatSession.js      # Class for managing user sessions in memmory
+├── server.js           # Express server with Gemini AI integration
+├── package.json        # Dependencies and scripts
+├── .env               # Environment variables (API keys)
+├── faq.json           # FAQ database (JSON format)
+├── public/
+│   └── index.html     # Chat interface (HTML/CSS/JS)
+└── README.md          # This file
+```
+
+## 🗄️ FAQ Data Format
+
+Create a `faq.json` file with this structure:
+
 ```json
 {
   "categories": [
@@ -51,230 +96,252 @@ GEMINI_API_KEY=your_gemini_api_key_here
       "faqs": [
         {
           "question": "چطور ثبت‌نام کنم؟",
-          "answer": "برای ثبت‌نام..."
+          "answer": "برای ثبت‌نام، به صفحه اصلی وب‌سایت رفته و روی دکمه 'ثبت‌نام' کلیک کنید."
+        },
+        {
+          "question": "اولین قدم بعد از ثبت‌نام چیست؟",
+          "answer": "بعد از ثبت‌نام، ایمیل تأیید به شما ارسال می‌شود."
         }
       ]
     },
     {
       "category": "مدیریت حساب کاربری",
-      "faqs": [...]
+      "faqs": [
+        {
+          "question": "چطور رمز عبورم را تغییر دهم؟",
+          "answer": "به بخش تنظیمات حساب کاربری بروید و گزینه 'تغییر رمز عبور' را انتخاب کنید."
+        }
+      ]
     }
   ]
 }
 ```
 
-## Usage
-
-### Basic Usage
-
-```javascript
-import { ChatSession, handleUserQuery } from './index.js';
-
-// Create a new chat session
-const session = new ChatSession();
-
-// Handle user queries
-await handleUserQuery(session, "چطور می‌تونم با زیباکس شروع کنم؟");
-await handleUserQuery(session, "بیشتر توضیح بده");
-```
-
-### Running the Example
-
-```bash
-node index.js
-```
-
-### API Reference
-
-#### `ChatSession` Class
-
-```javascript
-const session = new ChatSession();
-
-// Add messages to history
-session.addUserMessage(text);
-session.addModelMessage(text);
-session.addFunctionCall(functionCall);
-session.addFunctionResponse(functionName, responseData);
-
-// Get history
-session.getHistory();
-session.getHistoryWithNewMessage(userMessage);
-
-// Manage history
-session.clearHistory();
-session.displayHistory();
-```
-
-#### `handleUserQuery(chatSession, userQuery)`
-
-Main function to process user queries with conversation history.
-
-**Parameters:**
-- `chatSession`: Instance of ChatSession
-- `userQuery`: User's question (string)
-
-**Returns:** Promise that resolves to the bot's response text
-
-#### `getFaqByCategory(categoryName)`
-
-Retrieves FAQ data for a specific category.
-
-**Parameters:**
-- `categoryName`: Name of the FAQ category (string)
-
-**Returns:** Category object or null if not found
-
-#### `getAllCategories()`
-
-Returns array of all available FAQ category names.
-
-## Production Implementation
-
-### In-Memory Session Storage (Simple)
-
-```javascript
-const userSessions = new Map();
-
-function getUserSession(userId) {
-  if (!userSessions.has(userId)) {
-    userSessions.set(userId, new ChatSession());
-  }
-  return userSessions.get(userId);
-}
-
-// Usage
-const session = getUserSession(userId);
-await handleUserQuery(session, userMessage);
-```
-
-### Database Persistence (Recommended)
-
-```javascript
-// Save session to database
-async function saveSession(userId, session) {
-  await db.collection('chat_sessions').updateOne(
-    { userId },
-    { $set: { history: session.getHistory(), updatedAt: new Date() } },
-    { upsert: true }
-  );
-}
-
-// Load session from database
-async function loadSession(userId) {
-  const data = await db.collection('chat_sessions').findOne({ userId });
-  const session = new ChatSession();
-  if (data && data.history) {
-    session.history = data.history;
-  }
-  return session;
-}
-```
-
-### Redis Session Storage (Web Apps)
-
-```javascript
-import Redis from 'ioredis';
-const redis = new Redis();
-
-async function saveSession(sessionId, session) {
-  await redis.setex(
-    `chat:${sessionId}`,
-    3600, // 1 hour TTL
-    JSON.stringify(session.getHistory())
-  );
-}
-
-async function loadSession(sessionId) {
-  const data = await redis.get(`chat:${sessionId}`);
-  const session = new ChatSession();
-  if (data) {
-    session.history = JSON.parse(data);
-  }
-  return session;
-}
-```
-
-## Configuration
-
-### Customizing the Model
-
-You can change the Gemini model in the code:
-
-```javascript
-const response = await ai.models.generateContent({
-  model: 'gemini-2.5-flash', // or 'gemini-pro', 'gemini-1.5-flash', etc.
-  // ...
-});
-```
-
-### Adding More Function Declarations
-
-You can extend the functionality by adding more function declarations:
-
-```javascript
-const additionalFunctionDeclaration = {
-  name: "search_faq",
-  description: "Search across all FAQs",
-  parameters: {
-    type: "object",
-    properties: {
-      query: {
-        type: "string",
-        description: "Search query"
-      }
-    },
-    required: ["query"]
-  }
-};
-```
-
-## FAQ Categories Example
-
-The system supports any FAQ categories you define. Example categories:
-
+**Supported Categories** (customize as needed):
 - شروع کار با زیباکس (Getting Started)
 - مدیریت حساب کاربری (Account Management)
 - پیامک‌ها و اطلاع‌رسانی‌ها (SMS & Notifications)
 - امنیت و حریم خصوصی (Security & Privacy)
 - پرداخت و صورتحساب (Payment & Billing)
-- ویژگی‌ها و عملکردها (Features & Functions)
+- ویژگی‌ها و عملکردها (Features)
 - مشکلات فنی (Technical Issues)
-- بازخورد و پیشنهادات (Feedback & Suggestions)
-- سیاست‌ها و مقررات (Policies & Regulations)
+- بازخورد و پیشنهادات (Feedback)
+- سیاست‌ها و مقررات (Policies)
 
-## Dependencies
+## 🔌 API Endpoints
 
-- `@google/genai`: Google Generative AI SDK
-- `dotenv`: Environment variable management
-- `fs`: File system operations (built-in)
+### `POST /api/chat`
+Send a message and get AI response
 
-## Limitations
+**Request:**
+```json
+{
+  "message": "چطور می‌تونم شروع کنم؟",
+  "sessionId": "session_123456"
+}
+```
 
-- FAQ data must be in JSON format
-- Requires active internet connection for Gemini API calls
-- API rate limits apply based on your Gemini API tier
+**Response:**
+```json
+{
+  "response": "برای شروع کار با زیباکس...",
+  "success": true
+}
+```
 
-## Contributing
+### `POST /api/clear`
+Clear conversation history for a session
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+**Request:**
+```json
+{
+  "sessionId": "session_123456"
+}
+```
 
-## License
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Chat history cleared"
+}
+```
 
-MIT License - feel free to use this in your projects!
+### `GET /api/categories`
+Get all available FAQ categories
 
-## Author
+**Response:**
+```json
+{
+  "categories": ["شروع کار با زیباکس", "مدیریت حساب کاربری", ...],
+  "success": true
+}
+```
 
-Hamid Reza - [@spirithamid](https://twitter.com/spirithamid)
+## 💻 Development
 
-## Acknowledgments
+### Run in development mode with auto-restart:
+```bash
+npm run dev
+```
 
-- Google Gemini AI for the powerful language model
-- Function calling documentation: https://ai.google.dev/gemini-api/docs/function-calling
+### Testing the chatbot
+Try these example questions:
+- "چطور می‌تونم شروع کنم؟"
+- "رمز عبورم رو فراموش کردم"
+- "چطور پیامک ارسال کنم؟"
+- "اطلاعات من امن است؟"
+- "بیشتر توضیح بده" (follow-up question)
 
----
+## 🏗️ How It Works
 
-**Note**: Make sure to never commit your `.env` file or expose your Gemini API key publicly!
+1. **User sends a message** → Frontend sends to `/api/chat`
+2. **Gemini analyzes** → Identifies relevant FAQ category using function calling
+3. **Category retrieval** → Server fetches specific FAQ data from JSON
+4. **Response generation** → Gemini creates natural response based on FAQ content
+5. **History maintained** → Full conversation context preserved for follow-ups
+
+### Architecture
+
+```
+User Input
+    ↓
+Express Server (server.js)
+    ↓
+Gemini AI (Function Calling)
+    ↓
+FAQ Database (faq.json)
+    ↓
+Gemini AI (Response Generation)
+    ↓
+User Response + History Update
+```
+
+## 🎨 Customization
+
+### Change the color scheme
+Edit the gradient colors in `public/index.html`:
+```css
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+```
+
+### Modify Gemini model
+In `server.js`, change the model:
+```javascript
+model: 'gemini-2.5-flash'  // or 'gemini-pro', 'gemini-1.5-flash'
+```
+
+### Add new suggested questions
+In `public/index.html`, add more buttons:
+```html
+<button class="suggestion-btn" onclick="sendSuggestion('your question')">
+  Your Question Text
+</button>
+```
+
+### Customize system behavior
+Add system instructions in `server.js` when calling Gemini:
+```javascript
+systemInstruction: "You are a helpful FAQ assistant for..."
+```
+
+## 🚀 Production Deployment
+
+### Environment Variables
+Set these on your hosting platform:
+```env
+GEMINI_API_KEY=your_production_key
+PORT=3000
+```
+
+
+### Production Checklist
+
+- [ ] Use environment variables for sensitive data
+- [ ] Add `.gitignore` for `.env` and `node_modules/`
+- [ ] Implement rate limiting (optional)
+- [ ] Set up SSL/HTTPS
+- [ ] Use Redis or database for session persistence
+- [ ] Add monitoring (PM2, New Relic, etc.)
+- [ ] Configure CORS if needed
+
+## 🔒 Security Best Practices
+
+1. **Never commit `.env` file**
+```bash
+# Add to .gitignore
+.env
+node_modules/
+.DS_Store
+```
+
+2. **Implement rate limiting**
+```bash
+npm install express-rate-limit
+```
+
+3. **Add CORS protection**
+```bash
+npm install cors
+```
+
+4. **Sanitize user input** (already implemented in the code)
+
+5. **Use HTTPS in production**
+
+## 🐛 Troubleshooting
+
+### Port already in use
+```bash
+# Kill process on port 3000
+lsof -ti:3000 | xargs kill -9
+
+# Or change port in .env
+PORT=3001
+```
+
+### API Key errors
+- Verify API key is correct in `.env`
+- Check no quotes or spaces around the key
+- Ensure API key is active at [Google AI Studio](https://makersuite.google.com/app/apikey)
+
+### Cannot find module
+```bash
+# Reinstall dependencies
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### FAQ data not loading
+- Verify `faq.json` is in root directory
+- Check JSON syntax with a validator
+- Ensure file encoding is UTF-8
+
+### Gemini API errors
+- Check your API quota at Google AI Studio
+- Verify model name is correct
+- Ensure internet connection is stable
+
+## 📦 Dependencies
+
+- **express** (^4.18.2) - Web framework
+- **@google/genai** (^0.3.0) - Gemini AI SDK
+- **dotenv** (^16.3.1) - Environment variable management
+
+
+## 👤 Author
+
+Your Name - [@spirithamid](https://twitter.com/spirithamid)
+
+Project Link: [https://github.com/Hamidspirit/node_gemini](https://github.com/Hamidspirit/node_gemini)
+
+## 🙏 Acknowledgments
+
+- [Google Gemini AI](https://ai.google.dev/) - Powerful language model
+- [Express.js](https://expressjs.com/) - Web framework
+- [Google AI Studio](https://makersuite.google.com/) - API access
+
+*Last updated: October 2025*
 
 ## An example usage:
 
