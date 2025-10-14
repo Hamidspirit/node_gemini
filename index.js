@@ -1,4 +1,4 @@
-import app from "./server.js"
+import app from "./server/server.js"
 import { getAllCategories } from "./utils.js" 
 import dotenv from 'dotenv'
 dotenv.config()

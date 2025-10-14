@@ -83,7 +83,8 @@ function addMessage(text, type) {
     const contentWrapper = document.createElement('div');
     const content = document.createElement('div');
     content.className = 'message-content';
-    content.textContent = text;
+    // Parse markdown and render as HTML
+    content.innerHTML = marked.parse(text);
 
     const time = document.createElement('div');
     time.className = 'message-time';

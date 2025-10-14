@@ -1,8 +1,8 @@
 import express from 'express'
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { getSession, handleUserQuery } from './ai.js';
-import { getAllCategories } from './utils.js';
+import { getSession, handleUserQuery } from '../ai/ai.js';
+import { getAllCategories } from '../utils.js';
 
 const app = express()
 
@@ -31,6 +31,10 @@ app.post('/api/chat', async (req, res) => {
 
     const session = getSession(sessionId);
     const response = await handleUserQuery(session, message);
+
+    // NOTE: For debugging purposes only
+    // console.log('User Message:', message);
+    // console.log('Models respone:',response)
 
     res.json({ 
       response,
