@@ -2,6 +2,7 @@ import { GoogleGenAI, Type, FunctionCallingConfigMode, mcpToTool } from "@google
 import 'dotenv/config'
 import { getAllCategories, getFaqByCategory, faq_categories } from "../utils.js";
 import  ChatSession  from "../chatSession.js"
+import { printContentsForHandleQuery, printSessionHistory } from "../test-utils.js";
 
 // Configure the client
 const GEN_API = process.env.GEMINI_API_KEY
@@ -41,12 +42,6 @@ async function handleUserQuery(chatSession, userQuery) {
   try {
     const contents = chatSession.getHistoryWithNewMessage(userQuery);
 
-    // NOTE: this code is for testing purposes only
-    // console.log("Contents sent to model:", contents);
-    // for(let i=0; i<contents.length; i++){
-    //   console.log(contents[i].parts);
-    // }
-    
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
       contents: `${systemPrompt}  ${contents}`,
@@ -56,6 +51,8 @@ async function handleUserQuery(chatSession, userQuery) {
         }]
       }
     });
+
+    printSessionHistory(contents);
 
     chatSession.addUserMessage(userQuery);
 

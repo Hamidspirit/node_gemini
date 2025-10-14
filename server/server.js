@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { getSession, handleUserQuery } from '../ai/ai.js';
 import { getAllCategories } from '../utils.js';
+import { printUserAndModelMessages } from '../test-utils.js';
 
 const app = express()
 
@@ -33,8 +34,7 @@ app.post('/api/chat', async (req, res) => {
     const response = await handleUserQuery(session, message);
 
     // NOTE: For debugging purposes only
-    // console.log('User Message:', message);
-    // console.log('Models respone:',response)
+    // printUserAndModelMessages(message, response);
 
     res.json({ 
       response,
