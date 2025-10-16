@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت محتوا</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #1e293b;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .item-list {
+            margin-top: 30px;
+        }
+
+        .item {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .item h3 {
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .item p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎛️ پنل مدیریت محتوا</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('faq')">سوالات متداول</button>
+            <button class="tab" onclick="showTab('document')">مستندات</button>
+            <button class="tab" onclick="showTab('video')">ویدیوها</button>
+            <button class="tab" onclick="showTab('view')">مشاهده محتوا</button>
+        </div>
+
+        <!-- FAQ Tab -->
+        <div id="faq-tab" class="tab-content active">
+            <h2>➕ افزودن سوال متداول جدید</h2>
+            <div class="success" id="faq-success">✅ سوال با موفقیت اضافه شد!</div>
+            <div class="error" id="faq-error">❌ خطا در افزودن سوال</div>
+
+            <form id="faq-form" onsubmit="addFAQ(event)">
+                <div class="form-group">
+                    <label>دسته‌بندی:</label>
+                    <select name="category" required>
+                        <option value="شروع کار با زیباکس">شروع کار با زیباکس</option>
+                        <option value="مدیریت حساب کاربری">مدیریت حساب کاربری</option>
+                        <option value="پیامک‌ها و اطلاع‌رسانی‌ها">پیامک‌ها و اطلاع‌رسانی‌ها</option>
+                        <option value="امنیت و حریم خصوصی">امنیت و حریم خصوصی</option>
+                        <option value="پرداخت و صورتحساب">پرداخت و صورتحساب</option>
+                        <option value="ویژگی‌ها و عملکردها">ویژگی‌ها و عملکردها</option>
+                        <option value="مشکلات فنی">مشکلات فنی</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>سوال:</label>
+                    <input type="text" name="question" required placeholder="سوال خود را وارد کنید">
+                </div>
+
+                <div class="form-group">
+                    <label>پاسخ:</label>
+                    <textarea name="answer" required placeholder="پاسخ کامل را وارد کنید"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>کلیدواژه‌ها (با کاما جدا کنید):</label>
+                    <input type="text" name="keywords" placeholder="کلیدواژه1, کلیدواژه2, ...">
+                </div>
+
+                <div class="form-group">
+                    <label>اولویت (0-10):</label>
+                    <input type="number" name="priority" min="0" max="10" value="5">
+                </div>
+
+                <button type="submit">💾 ذخیره سوال</button>
+            </form>
+        </div>
+
+        <!-- Document Tab -->
+        <div id="document-tab" class="tab-content">
+            <h2>📄 افزودن مستند جدید</h2>
+            <div class="success" id="doc-success">✅ مستند با موفقیت اضافه شد!</div>
+            <div class="error" id="doc-error">❌ خطا در افزودن مستند</div>
+
+            <form id="doc-form" onsubmit="addDocument(event)">
+                <div class="form-group">
+                    <label>دسته‌بندی:</label>
+                    <input type="text" name="category" required placeholder="مستندات فنی">
+                </div>
+
+                <div class="form-group">
+                    <label>عنوان:</label>
+                    <input type="text" name="title" required placeholder="عنوان مستند">
+                </div>
+
+                <div class="form-group">
+                    <label>محتوا (Markdown پشتیبانی می‌شود):</label>
+                    <textarea name="content" required placeholder="# عنوان\n\nمحتوای مستند..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>خلاصه:</label>
+                    <input type="text" name="summary" placeholder="خلاصه‌ای از مستند">
+                </div>
+
+                <div class="form-group">
+                    <label>تگ‌ها (با کاما جدا کنید):</label>
+                    <input type="text" name="tags" placeholder="API, Documentation, Developer">
+                </div>
+
+                <div class="form-group">
+                    <label>نویسنده:</label>
+                    <input type="text" name="author" placeholder="نام نویسنده">
+                </div>
+
+                <button type="submit">💾 ذخیره مستند</button>
+            </form>
+        </div>
+
+        <!-- Video Tab -->
+        <div id="video-tab" class="tab-content">
+            <h2>🎥 افزودن ویدیو آموزشی</h2>
+            <div class="success" id="video-success">✅ ویدیو با موفقیت اضافه شد!</div>
+            <div class="error" id="video-error">❌ خطا در افزودن ویدیو</div>
+
+            <form id="video-form" onsubmit="addVideo(event)">
+                <div class="form-group">
+                    <label>دسته‌بندی:

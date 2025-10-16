@@ -3,6 +3,7 @@ import 'dotenv/config'
 import { getAllCategories, getFaqByCategory, faq_categories } from "../utils.js";
 import  ChatSession  from "../chatSession.js"
 import { printContentsForHandleQuery, printSessionHistory } from "../test-utils.js";
+import { FAQModel, DocumentModel, VideoModel, CategoryModel, ChatSessionModel } from './models.js';
 
 // Configure the client
 const GEN_API = process.env.GEMINI_API_KEY
@@ -12,22 +13,45 @@ const systemPrompt = process.env.SYSTEM_PROMPT || "You are a helpful assistant."
 // In-memory session storage (use Redis/Database in production)
 const sessions = new Map();
 
-// Define the function declaration for Gemini
-const getFaqCategoryFunctionDeclaration = {
-  name: "get_faq_category",
-  description: "Retrieves FAQ information for a specific category. Use this when the user asks a question that relates to one of the available FAQ categories. The function will return all FAQs within that category.",
-  parameters: {
-    type: "object",
-    properties: {
-      category: {
-        type: "string",
-        description: "The FAQ category name to retrieve information from",
-        enum: getAllCategories() // Dynamically populated from your data
-      }
-    },
-    required: ["category"]
+// Function declarations for Gemini
+const functionDeclarations = [
+  {
+    name: "get_faq_by_category",
+    description: "Retrieves FAQ information for a specific category.",
+    parameters: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "Search query for finding relevant documents"
+        }
+      },
+      required: ["query"]
+    }
+  },
+  {
+    name: "search_videos",
+    description: "Search for training videos based on user query or topic.",
+    parameters: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "Search query for finding relevant videos"
+        }
+      },
+      required: ["query"]
+    }
+  },
+  {
+    name: "get_all_categories",
+    description: "Get list of all available categories for FAQs, documents, and videos.",
+    parameters: {
+      type: "object",
+      properties: {}
+    }
   }
-};
+];
 
 // Get or create session
 function getSession(sessionId) {
@@ -37,50 +61,121 @@ function getSession(sessionId) {
   return sessions.get(sessionId);
 }
 
-// Main chat handler
-async function handleUserQuery(chatSession, userQuery) {
+// Helper function to handle user queries with database
+async function handleUserQuery(sessionId, userQuery) {
   try {
-    const contents = chatSession.getHistoryWithNewMessage(userQuery);
+    // Get or create session from database
+    let session = await ChatSessionModel.get(sessionId);
+    if (!session) {
+      session = await ChatSessionModel.createOrGet(sessionId);
+    }
+
+    const history = session.history || [];
+    const contents = [
+      ...history,
+      {
+        role: 'user',
+        parts: [{ text: userQuery }]
+      }
+    ];
 
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
-      contents: `${systemPrompt}  ${contents}`,
+      contents: `${systemPrompt} \n ${contents}`,
       config: {
         tools: [{
-          functionDeclarations: [getFaqCategoryFunctionDeclaration]
+          functionDeclarations: functionDeclarations
         }]
       }
     });
 
-    printSessionHistory(contents);
+    // Add user message to history
+    history.push({
+      role: 'user',
+      parts: [{ text: userQuery }]
+    });
 
-    chatSession.addUserMessage(userQuery);
-
+    // Handle function calls
     if (response.functionCalls && response.functionCalls.length > 0) {
       const functionCall = response.functionCalls[0];
-      chatSession.addFunctionCall(functionCall);
-      
-      const categoryData = getFaqByCategory(functionCall.args.category);
-      
-      if (categoryData) {
-        chatSession.addFunctionResponse(functionCall.name, categoryData);
-        
-        const finalResponse = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
-          contents: chatSession.getHistory()
-        });
-        
-        chatSession.addModelMessage(finalResponse.text);
-        return finalResponse.text;
-      } else {
-        const errorMessage = "متأسفانه اطلاعاتی در این مورد پیدا نکردم.";
-        chatSession.addModelMessage(errorMessage);
-        return errorMessage;
+      let functionResult;
+
+      // Add function call to history
+      history.push({
+        role: 'model',
+        parts: [{
+          functionCall: {
+            name: functionCall.name,
+            args: functionCall.args
+          }
+        }]
+      });
+
+      // Execute the appropriate function
+      switch (functionCall.name) {
+        case 'get_faq_by_category':
+          functionResult = await FAQModel.getByCategory(functionCall.args.category);
+          break;
+
+        case 'search_documents':
+          functionResult = await DocumentModel.search(functionCall.args.query);
+          break;
+
+        case 'search_videos':
+          functionResult = await VideoModel.search(functionCall.args.query);
+          break;
+
+        case 'get_all_categories':
+          functionResult = await CategoryModel.getAll();
+          break;
+
+        default:
+          functionResult = { error: 'Unknown function' };
       }
+
+      // Add function response to history
+      history.push({
+        role: 'user',
+        parts: [{
+          functionResponse: {
+            name: functionCall.name,
+            response: {
+              content: functionResult
+            }
+          }
+        }]
+      });
+
+      // Get final response from Gemini
+      const finalResponse = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: history
+      });
+
+      // Add model response to history
+      history.push({
+        role: 'model',
+        parts: [{ text: finalResponse.text }]
+      });
+
+      // Save history to database
+      await ChatSessionModel.updateHistory(sessionId, history);
+
+      return finalResponse.text;
+
     } else {
-      chatSession.addModelMessage(response.text);
+      // No function call - direct response
+      history.push({
+        role: 'model',
+        parts: [{ text: response.text }]
+      });
+
+      // Save history to database
+      await ChatSessionModel.updateHistory(sessionId, history);
+
       return response.text;
     }
+
   } catch (error) {
     console.error('Error in handleUserQuery:', error);
     throw error;
