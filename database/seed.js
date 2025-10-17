@@ -1,11 +1,11 @@
-import { connectDB, closeDB } from './db.js';
+import { connectToDatabase, closeDB } from './db.js';
 import { FAQModel, DocumentModel, VideoModel, CategoryModel } from './models.js';
 
 async function seedDatabase() {
   console.log('🌱 Starting database seeding...\n');
   
   try {
-    await connectDB();
+    await connectToDatabase();
     
     // 1. Create Categories
     console.log('📁 Creating categories...');

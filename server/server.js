@@ -2,10 +2,9 @@ import express from 'express'
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { handleUserQuery } from '../ai/ai.js';
-import { getAllCategories } from '../utils.js';
 import { printUserAndModelMessages } from '../test-utils.js';
-import { connectToDatabase, closeDB } from './db.js';
-import { FAQModel, DocumentModel, VideoModel, CategoryModel, ChatSessionModel } from './models.js';
+import { connectToDatabase, closeDB } from '../database/db.js';
+import { FAQModel, DocumentModel, VideoModel, CategoryModel, ChatSessionModel } from '../database/models.js';
 
 const app = express()
 

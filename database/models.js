@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { collections } from './db';
+import { collections } from './db.js';
 import { auth } from '@modelcontextprotocol/sdk/client/auth.js';
 import { platform } from 'os';
 
@@ -330,14 +330,3 @@ export const ChatSessionModel = {
     return await collections.chatSessions().deleteOne({ sessionId });
   }
 }
-
-// Load FAQ data
-let faq_data;
-try {
-  faq_data = JSON.parse(fs.readFileSync('faq.json', 'utf8'));
-} catch (error) {
-  console.error('Error loading FAQ data:', error);
-  process.exit(1);
-}
-
-export { faq_data as data };

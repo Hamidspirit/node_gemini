@@ -1,9 +1,8 @@
 import { GoogleGenAI, Type, FunctionCallingConfigMode, mcpToTool } from "@google/genai";
 import 'dotenv/config'
-import { getAllCategories, getFaqByCategory, faq_categories } from "../utils.js";
 import  ChatSession  from "../chatSession.js"
 import { printContentsForHandleQuery, printSessionHistory } from "../test-utils.js";
-import { FAQModel, DocumentModel, VideoModel, CategoryModel, ChatSessionModel } from './models.js';
+import { FAQModel, DocumentModel, VideoModel, CategoryModel, ChatSessionModel } from '../database/models.js';
 
 // Configure the client
 const GEN_API = process.env.GEMINI_API_KEY
@@ -65,7 +64,7 @@ function getSession(sessionId) {
 async function handleUserQuery(sessionId, userQuery) {
   try {
     // Get or create session from database
-    let session = await ChatSessionModel.get(sessionId);
+    let session = await ChatSessionModel.createOrGet(sessionId);
     if (!session) {
       session = await ChatSessionModel.createOrGet(sessionId);
     }
@@ -208,13 +207,10 @@ async function handleUserQuery(sessionId, userQuery) {
 // Export functions for use in other modules
 export { 
   handleUserQuery, 
-  getFaqByCategory, 
-  getAllCategories,
-  getFaqCategoryFunctionDeclaration,
-  getSession,
 };
 
 // NOTE: This is a way that we can integrate gemini with MCP
+// Gemini in not compatible with MCP out of the box
 
 // // Create server parameters for stdio connection
 // const serverParams = new StdioClientTransport({

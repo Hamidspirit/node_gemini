@@ -32,8 +32,8 @@ export async function connectToDatabase() {
         await client.connect();
         const db = client.db(dbName);
 
+        // Create indexes for better performance
         console.log('✅ Connected to MongoDB');
-        
         // Create indexes for better performance
         await createIndexes();
 
@@ -97,5 +97,5 @@ export const collections = {
     documents: () => getDB().collection('documents'),
     videos: () => getDB().collection('videos'),
     categories: () => getDB().collection('categoreies'),
-    ChatSessions: () => getDB().collection('chat_sessins')
+    chatSessions: () => getDB().collection('chat_sessins')
 }
