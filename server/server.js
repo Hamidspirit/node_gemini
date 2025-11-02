@@ -116,7 +116,7 @@ app.post('/api/admin/video', async (req, res) => {
 
 app.get('/api/admin/faqs', async (req, res) => {
   try {
-    const faqs = await FAQModel.getAll();
+    const faqs = await FAQModel.getAllFaqs();
     res.json({ success: true, faqs });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -125,7 +125,7 @@ app.get('/api/admin/faqs', async (req, res) => {
 
 app.get('/api/admin/documents', async (req, res) => {
   try {
-    const documents = await DocumentModel.getAll();
+    const documents = await DocumentModel.getAllDocuments();
     res.json({ success: true, documents });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -134,7 +134,7 @@ app.get('/api/admin/documents', async (req, res) => {
 
 app.get('/api/admin/videos', async (req, res) => {
   try {
-    const videos = await VideoModel.getAll();
+    const videos = await VideoModel.getAllVideos();
     res.json({ success: true, videos });
   } catch (error) {
     res.status(500).json({ error: error.message });

@@ -28,6 +28,12 @@
             text-align: center;
         }
 
+        h2 {
+            color: #1e293b;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
         .tabs {
             display: flex;
             gap: 10px;
@@ -149,6 +155,20 @@
             margin-bottom: 20px;
             display: none;
         }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
     </style>
 </head>
 <body>
@@ -169,6 +189,91 @@
             <div class="error" id="faq-error">❌ خطا در افزودن سوال</div>
 
             <form id="faq-form" onsubmit="addFAQ(event)">
+                <div class="form-group">
+                    <label>دسته‌بندی:</label>
+                    <select name="category" required>
+                        <option value="شروع کار با زیباکس">شروع کار با زیباکس</option>
+                        <option value="مدیریت حساب کاربری">مدیریت حساب کاربری</option>
+                        <option value="پیامک‌ها و اطلاع‌رسانی‌ها">پیامک‌ها و اطلاع‌رسانی‌ها</option>
+                        <option value="امنیت و حریم خصوصی">امنیت و حریم خصوصی</option>
+                        <option value="پرداخت و صورتحساب">پرداخت و صورتحساب</option>
+                        <option value="ویژگی‌ها و عملکردها">ویژگی‌ها و عملکردها</option>
+                        <option value="مشکلات فنی">مشکلات فنی</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>سوال:</label>
+                    <input type="text" name="question" required placeholder="سوال خود را وارد کنید">
+                </div>
+
+                <div class="form-group">
+                    <label>پاسخ:</label>
+                    <textarea name="answer" required placeholder="پاسخ کامل را وارد کنید"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>کلیدواژه‌ها (با کاما جدا کنید):</label>
+                    <input type="text" name="keywords" placeholder="کلیدواژه1, کلیدواژه2, ...">
+                </div>
+
+                <div class="form-group">
+                    <label>اولویت (0-10):</label>
+                    <input type="number" name="priority" min="0" max="10" value="5">
+                </div>
+
+                <button type="submit">💾 ذخیره سوال</button>
+            </form>
+        </div>
+
+        <!-- Document Tab -->
+        <div id="document-tab" class="tab-content">
+            <h2>📄 افزودن مستند جدید</h2>
+            <div class="success" id="doc-success">✅ مستند با موفقیت اضافه شد!</div>
+            <div class="error" id="doc-error">❌ خطا در افزودن مستند</div>
+
+            <form id="doc-form" onsubmit="addDocument(event)">
+                <div class="form-group">
+                    <label>دسته‌بندی:</label>
+                    <input type="text" name="category" required placeholder="مستندات فنی">
+                </div>
+
+                <div class="form-group">
+                    <label>عنوان:</label>
+                    <input type="text" name="title" required placeholder="عنوان مستند">
+                </div>
+
+                <div class="form-group">
+                    <label>محتوا (Markdown پشتیبانی می‌شود):</label>
+                    <textarea name="content" required placeholder="# عنوان&#10;&#10;محتوای مستند..." style="min-height: 300px;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>خلاصه:</label>
+                    <input type="text" name="summary" placeholder="خلاصه‌ای از مستند">
+                </div>
+
+                <div class="form-group">
+                    <label>تگ‌ها (با کاما جدا کنید):</label>
+                    <input type="text" name="tags" placeholder="API, Documentation, Developer">
+                </div>
+
+                <div class="form-group">
+                    <label>نویسنده:</label>
+                    <input type="text" name="author" placeholder="نام نویسنده">
+                </div>
+
+                <button type="submit">💾 ذخیره مستند</button>
+            </form>
+        </div>
+
+        <!-- Video Tab -->
+        <div id="video-tab" class="tab-content">
+            <h2>🎥 افزودن ویدیو آموزشی</h2>
+            <div class="success" id="video-success">✅ ویدیو با موفقیت اضافه شد!</div>
+            <div class="error" id="video-error">❌ خطا در افزودن ویدیو</div>
+
+            <form id="video-form" onsubmit="addVideo(event)">
                 <div class="form-group">
                     <label>دسته‌بندی:</label>
                     <input type="text" name="category" required placeholder="آموزش‌های تصویری" value="آموزش‌های تصویری">
@@ -236,9 +341,9 @@
         <div id="view-tab" class="tab-content">
             <h2>📊 مشاهده محتوا</h2>
             
-            <div style="margin-bottom: 20px;">
-                <button onclick="loadContent('faqs')" style="margin-left: 10px;">📋 نمایش FAQs</button>
-                <button onclick="loadContent('documents')" style="margin-left: 10px;">📄 نمایش مستندات</button>
+            <div class="btn-group">
+                <button onclick="loadContent('faqs')">📋 نمایش FAQs</button>
+                <button onclick="loadContent('documents')">📄 نمایش مستندات</button>
                 <button onclick="loadContent('videos')">🎥 نمایش ویدیوها</button>
             </div>
 
@@ -403,8 +508,8 @@
                             html += `
                                 <div class="item">
                                     <h3>${item.question}</h3>
-                                    <p>${item.answer.substring(0, 150)}...</p>
-                                    <small style="color: #94a3b8;">دسته: ${item.category} | اولویت: ${item.metadata.priority}</small>
+                                    <p>${item.answer.substring(0, 150)}${item.answer.length > 150 ? '...' : ''}</p>
+                                    <small style="color: #94a3b8;">دسته: ${item.category} | اولویت: ${item.metadata.priority} | بازدید: ${item.metadata.views}</small>
                                 </div>
                             `;
                         });
@@ -414,17 +519,23 @@
                                 <div class="item">
                                     <h3>📄 ${item.title}</h3>
                                     <p>${item.summary || 'بدون خلاصه'}</p>
-                                    <small style="color: #94a3b8;">دسته: ${item.category} | نویسنده: ${item.metadata.author}</small>
+                                    <small style="color: #94a3b8;">دسته: ${item.category} | نویسنده: ${item.metadata.author} | بازدید: ${item.metadata.views}</small>
                                 </div>
                             `;
                         });
                     } else if (type === 'videos') {
                         items.forEach(item => {
+                            const durationMin = item.duration ? Math.floor(item.duration / 60) : 0;
                             html += `
                                 <div class="item">
                                     <h3>🎥 ${item.title}</h3>
-                                    <p>${item.description.substring(0, 150)}...</p>
-                                    <small style="color: #94a3b8;">مدرس: ${item.metadata.instructor} | سطح: ${item.metadata.level} | مدت: ${Math.floor(item.duration / 60)} دقیقه</small>
+                                    <p>${item.description.substring(0, 150)}${item.description.length > 150 ? '...' : ''}</p>
+                                    <small style="color: #94a3b8;">
+                                        مدرس: ${item.metadata.instructor || 'نامشخص'} | 
+                                        سطح: ${item.metadata.level} | 
+                                        مدت: ${durationMin} دقیقه | 
+                                        بازدید: ${item.metadata.views}
+                                    </small>
                                     <br>
                                     <a href="${item.url}" target="_blank" style="color: #667eea; margin-top: 5px; display: inline-block;">🔗 مشاهده ویدیو</a>
                                 </div>

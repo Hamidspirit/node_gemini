@@ -1,7 +1,7 @@
 import { GoogleGenAI, Type, FunctionCallingConfigMode, mcpToTool } from "@google/genai";
 import 'dotenv/config'
 import  ChatSession  from "../chatSession.js"
-import { printContentsForHandleQuery, printSessionHistory } from "../test-utils.js";
+import { getDB } from "../database/db.js";
 import { FAQModel, DocumentModel, VideoModel, CategoryModel, ChatSessionModel } from '../database/models.js';
 
 // Configure the client
@@ -63,6 +63,9 @@ function getSession(sessionId) {
 // Helper function to handle user queries with database
 async function handleUserQuery(sessionId, userQuery) {
   try {
+    // Check if DB is connected
+    const db = getDB(); // This will throw error if not connected
+
     // Get or create session from database
     let session = await ChatSessionModel.createOrGet(sessionId);
     if (!session) {
